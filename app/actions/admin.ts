@@ -71,7 +71,7 @@ export async function saveSettings(_: ActionState, form: FormData): Promise<Acti
     check(await (await db()).from("gym_settings").update({
       ...v, admin_whatsapp,
       phone: v.phone ?? null, address: v.address ?? null, upi_id: v.upi_id ?? null,
-      upi_payee_name: v.upi_payee_name ?? null, instagram_url: v.instagram_url ?? null, app_url: v.app_url?.replace(/\/+$/, "") ?? null,
+      upi_payee_name: v.upi_payee_name ?? null, instagram_url: v.instagram_url ?? null, app_url: v.app_url ? new URL(v.app_url).origin : null,
       updated_at: new Date().toISOString(),
     }).eq("id", 1));
     done();

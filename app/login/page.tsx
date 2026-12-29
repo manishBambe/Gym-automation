@@ -17,7 +17,7 @@ export default async function Login() {
   if (session) redirect(homeFor(session.role));
   const { t } = await getT();
   const supabase = await db();
-  const signedIn = Boolean((await supabase.auth.getUser()).data.user);
+  const signedIn = Boolean((await supabase.auth.getClaims()).data?.claims);
   const gym = (await supabase.rpc("public_gym_info")).data as { instagram_url: string | null } | null;
 
   return (

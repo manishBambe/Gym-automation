@@ -58,6 +58,9 @@ guessed: this account can see every member's phone number and all payments.
 Push this repository to GitHub, then in Vercel: **Add New → Project → import the repository**. The framework is detected
 automatically. Add the three variables from step 2 and deploy.
 
+**Keep the server next to the database.** `vercel.json` sets the Vercel function region. It must match the Supabase
+project's region, or every page pays for several long round trips: `bom1` for a database in Mumbai, `dub1` for Ireland.
+
 ### 5. First-time setup inside the app
 
 The dashboard shows a checklist:

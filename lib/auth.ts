@@ -15,24 +15,25 @@ export type Session = {
 
 export const getSession = cache(async (): Promise<Session | null> => {
   const supabase = await db();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return null;
+  // Signature is verified locally; the profile query below still blocks disabled accounts immediately.
+  const userId = (await supabase.auth.getClaims()).data?.claims.sub;
+  if (!userId) return null;
   const { data: profile } = await supabase
     .from("profiles")
     .select("role, full_name, is_active, must_change_password")
-    .eq("id", data.user.id)
+    .eq("id", userId)
     .maybeSingle();
   if (!profile?.is_active) return null;
 
   let memberId: string | null = null;
   let trainerId: string | null = null;
   if (profile.role === "member") {
-    memberId = (await supabase.from("members").select("id").eq("profile_id", data.user.id).maybeSingle()).data?.id ?? null;
+    memberId = (await supabase.from("members").select("id").eq("profile_id", userId).maybeSingle()).data?.id ?? null;
   } else if (profile.role === "trainer") {
-    trainerId = (await supabase.from("trainers").select("id").eq("profile_id", data.user.id).maybeSingle()).data?.id ?? null;
+    trainerId = (await supabase.from("trainers").select("id").eq("profile_id", userId).maybeSingle()).data?.id ?? null;
   }
   return {
-    userId: data.user.id,
+    userId,
     role: profile.role as Role,
     name: profile.full_name,
     mustChangePassword: profile.must_change_password,

@@ -23,9 +23,9 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // getUser() verifies the token with the auth server and refreshes it when needed.
-  const { data } = await supabase.auth.getUser();
-  if (!data.user && !PUBLIC.some((re) => re.test(path))) {
+  // getClaims() checks the token's signature here (no round trip to the auth server) and refreshes it when expired.
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims && !PUBLIC.some((re) => re.test(path))) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   return response;
