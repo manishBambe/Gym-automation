@@ -1,0 +1,1 @@
+-- Intentionally empty: no fake business data. Defaults live in migrations.
